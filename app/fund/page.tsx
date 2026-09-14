@@ -3,10 +3,13 @@ import Image from 'next/image';
 import { ScrollReveal } from '@/components/AnimatedSection';
 import PortfolioChart from '@/components/PortfolioChart';
 import IndexedChart from '@/components/IndexedChart';
+import ReturnsTable from '@/components/ReturnsTable';
 import EmailCapture from '@/components/EmailCapture';
 import BTCTicker from '@/components/BTCTicker';
 import { LiveStatBand, LiveHoldings, LiveAllocation, LiveReturnBars, LiveCostVsValue, LiveIndexedStats } from '@/components/LivePortfolio';
-import { swingTrade } from '@/lib/data';
+import { swingTrade, latestReturnIso } from '@/lib/data';
+
+const latestReturnLabel = new Date(`${latestReturnIso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 const philosophy = [
   { number: '01', title: 'Macro-Regime Driven Allocation', body: 'We begin every allocation decision by determining the prevailing macro regime. In bear markets, we concentrate in BTC and Gold — the highest-quality, most liquid assets — and hold significant cash. We do not chase altcoin performance when macro conditions are unfavourable. When quantitative easing restarts and interest rates fall below the neutral rate, we rotate toward higher-beta altcoin exposure. The regime determines the portfolio, not the other way round.' },
@@ -46,7 +49,7 @@ export default function FundPage() {
             An actively managed crypto fund, run by students, built on rigorous analysis.
           </h1>
           <p className="text-ink-secondary font-sans text-base max-w-2xl leading-relaxed">
-            We manage $13,000 across digital assets and commodities, deploying capital according to a macro-driven, regime-based investment framework. Monthly fund reports published to all stakeholders.
+            We manage $12,600 across digital assets and commodities, deploying capital according to a macro-driven, regime-based investment framework. Monthly fund reports published to all stakeholders.
           </p>
         </div>
       </div>
@@ -56,8 +59,8 @@ export default function FundPage() {
         <div className="wrap py-8">
           <LiveStatBand />
           <p className="pt-4 px-1 text-xs font-sans text-ink-muted italic">
-            Live valuation: positions are fixed; prices update from CoinGecko every 60 seconds. The 50% cash position acts as a
-            structural buffer — total drawdown is roughly half that of the deployed portion.
+            Live valuation: positions are fixed; prices update from CoinGecko every 60 seconds. The ~40% cash position acts as a
+            structural buffer, materially dampening total drawdown versus the deployed portion.
           </p>
         </div>
       </section>
@@ -86,6 +89,20 @@ export default function FundPage() {
               </p>
             </ScrollReveal>
           </div>
+        </div>
+      </section>
+
+      {/* Day-by-day returns table */}
+      <section className="border-b border-border bg-surface">
+        <div className="wrap section-py">
+          <ScrollReveal>
+            <p className="label-caps mb-1">Returns Log</p>
+            <p className="font-sans font-semibold text-lg text-ink mb-6 tracking-tight">Fund returns, day by day</p>
+            <ReturnsTable />
+            <p className="text-xs font-sans text-ink-muted mt-3 italic">
+              Cumulative return since inception at each valuation date, as recorded in the fund&apos;s portfolio sheet. Latest entry: {latestReturnLabel}.
+            </p>
+          </ScrollReveal>
         </div>
       </section>
 
@@ -243,8 +260,8 @@ export default function FundPage() {
             {[
               { label: 'Max Drawdown (Total)',    value: '−7.74%',    note: 'vs BTC −42.5%' },
               { label: 'Max Drawdown (Invested)', value: '−15.54%',   note: 'deployed capital' },
-              { label: 'Cash Buffer',             value: '50.4%',     note: 'USDT reserve' },
-              { label: 'Alpha vs BTC Index',      value: '+34.8 pts', note: 'indexed to 100' },
+              { label: 'Cash Buffer',             value: '41.9%',     note: 'USDT reserve' },
+              { label: 'Alpha vs BTC Index',      value: '+34.3 pts', note: 'indexed to 100' },
             ].map((m, i) => (
               <ScrollReveal key={m.label} delay={i * 0.06}>
                 <div className="bg-surface p-6">

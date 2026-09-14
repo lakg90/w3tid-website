@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "sync-sheet": "python3 scripts/sync_sheet.py"
   },
   "dependencies": {
     "framer-motion": "^12.40.0",

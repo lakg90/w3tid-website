@@ -1,30 +1,9 @@
+import fundSheet from './fund-sheet.json';
+
 // ── Portfolio chart data ──────────────────────────────────────────────────────
-export const portfolioData = [
-  { date: "15 Dec '25", invested: 0.00,   total: 0.00  },
-  { date: "1 Jan",      invested: -12.20, total: -0.61 },
-  { date: "15 Jan",     invested: -8.15,  total: -0.82 },
-  { date: "18 Jan",     invested: -3.80,  total: -0.38 },
-  { date: "19 Jan",     invested: -6.40,  total: -0.64 },
-  { date: "20 Jan",     invested: -9.50,  total: -0.85 },
-  { date: "30 Jan",     invested: -7.67,  total: -1.35 },
-  { date: "3 Feb",      invested: -11.95, total: -2.68 },
-  { date: "8 Feb",      invested: -8.60,  total: -3.45 },
-  { date: "10 Feb",     invested: -11.63, total: -4.61 },
-  { date: "15 Feb",     invested: -10.56, total: -4.10 },
-  { date: "28 Feb",     invested: -11.41, total: -4.00 },
-  { date: "4 Mar",      invested: -4.30,  total: -1.16 },
-  { date: "9 Mar",      invested: -11.06, total: -4.34 },
-  { date: "20 Mar",     invested: -10.80, total: -4.20 },
-  { date: "30 Mar",     invested: -13.50, total: -5.80 },
-  { date: "10 Apr",     invested: -7.09,  total: -3.06 },
-  { date: "15 Apr",     invested: -4.09,  total: -1.46 },
-  { date: "30 Apr",     invested: -2.42,  total: -1.05 },
-  { date: "10 May",     invested: 3.84,   total: 1.53  },
-  { date: "15 May",     invested: 1.84,   total: 0.80  },
-  { date: "26 May",     invested: -1.71,  total: -3.96 },
-  { date: "8 Jun",      invested: -15.54, total: -7.74 },
-  { date: "22 Jun",     invested: -9.01,  total: -5.19 },
-];
+// Synced from the spreadsheet's Returns tab — `npm run sync-sheet -- --write`.
+export const portfolioData = fundSheet.returns.map(({ date, invested, total }) => ({ date, invested, total }));
+export const latestReturnIso = fundSheet.returns[fundSheet.returns.length - 1].iso;
 
 // ── Indexed-to-100: Fund vs BTC ───────────────────────────────────────────────
 // BTC prices at month-end from Nov 2025 inception ($109,574) → Jun 2026 (~$63,000)
@@ -36,7 +15,8 @@ export const indexedData = [
   { period: 'Mar',  fund: 95.80,  btc: 62.27  },
   { period: 'Apr',  fund: 98.95,  btc: 69.62  },
   { period: 'May',  fund: 101.53, btc: 67.17  },
-  { period: 'Jun*', fund: 94.81,  btc: 60.67  },
+  { period: 'Jun',  fund: 94.81,  btc: 60.67  },
+  { period: 'Jul',  fund: 92.75,  btc: 58.42  },
 ];
 
 // ── Swing trade ───────────────────────────────────────────────────────────────
@@ -57,19 +37,19 @@ export const swingTrade = {
 
 // ── Holdings ──────────────────────────────────────────────────────────────────
 export const holdings = [
-  { asset: 'BTC',        category: 'Blue Chip',  invested: 4790, avgBuy: '$74,739', nav: 4029, ret: -15.9, retPos: false },
-  { asset: 'ETH',        category: 'Blue Chip',  invested: 320,  avgBuy: '$2,351',  nav: 228,  ret: -28.9, retPos: false },
-  { asset: 'XMR',        category: 'Mid Cap',    invested: 89,   avgBuy: '$349',    nav: 80,   ret: -10.2, retPos: false },
-  { asset: 'PAXG (Gold)',category: 'Commodity',  invested: 1000, avgBuy: '$4,797',  nav: 900,  ret: -10.0, retPos: false },
-  { asset: 'Cash (USDT)',category: 'Reserve',    invested: 6301, avgBuy: '—',       nav: 6301, ret: 0,     retPos: null  },
+  { asset: 'BTC',        category: 'Blue Chip',  invested: 5790, avgBuy: '$72,511', nav: 5111, ret: -11.7, retPos: false },
+  { asset: 'ETH',        category: 'Blue Chip',  invested: 320,  avgBuy: '$2,351',  nav: 259,  ret: -19.0, retPos: false },
+  { asset: 'XMR',        category: 'Mid Cap',    invested: 89,   avgBuy: '$349',    nav: 90,   ret: 1.2,   retPos: true  },
+  { asset: 'PAXG (Gold)',category: 'Commodity',  invested: 1500, avgBuy: '$4,568',  nav: 1324, ret: -11.7, retPos: false },
+  { asset: 'Cash (USDT)',category: 'Reserve',    invested: 4901, avgBuy: '—',       nav: 4901, ret: 0,     retPos: null  },
 ];
 
 export const allocationData = [
-  { name: 'Cash',  value: 44.7, color: '#C8C0B0' },
-  { name: 'BTC',   value: 40.4, color: '#D4A017' },
-  { name: 'PAXG',  value: 12.0, color: '#A07810' },
-  { name: 'ETH',   value: 2.1,  color: '#8A847C' },
-  { name: 'XMR',   value: 0.75, color: '#4A4540' },
+  { name: 'BTC',   value: 43.7, color: '#D4A017' },
+  { name: 'Cash',  value: 41.9, color: '#C8C0B0' },
+  { name: 'PAXG',  value: 11.3, color: '#A07810' },
+  { name: 'ETH',   value: 2.2,  color: '#8A847C' },
+  { name: 'XMR',   value: 0.77, color: '#4A4540' },
 ];
 
 // ── Monthly returns bar chart data ────────────────────────────────────────────
@@ -81,7 +61,8 @@ export const monthlyReturnsBar = [
   { period: 'Mar', fund: 0.9,   btc: 1.8   },
   { period: 'Apr', fund: 4.4,   btc: 11.8  },
   { period: 'May', fund: -0.5,  btc: -3.5  },
-  { period: 'Jun*', fund: -6.6, btc: -9.7  },
+  { period: 'Jun', fund: -6.6,  btc: -9.7  },
+  { period: 'Jul', fund: -2.2,  btc: -3.7  },
 ];
 
 // ── Fund reports ──────────────────────────────────────────────────────────────

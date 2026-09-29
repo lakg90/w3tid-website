@@ -26,18 +26,48 @@ export type PortfolioData = {
   btc_index: number | null;
   btc_price: number | null;
   updated_at: string;
+  stale?: boolean;
 };
+
+// ── WHY THE KEY, AND WHY THE FALLBACK — 2026-09-29 ──────────────────────────
+// The page went blank-dashes in production because CoinGecko stopped serving
+// UNKEYED requests: api.coingecko.com now answers curl-shaped and datacenter
+// traffic with a CloudFront 403, so this route's price lookup returned {} and
+// every derived figure nulled out. The fix is their free Demo tier — the
+// `x-cg-demo-api-key` header below (30 req/min; this route needs one call a
+// minute). Set COINGECKO_DEMO_KEY in Vercel. Without it the code still tries
+// unkeyed rather than refusing, so a future policy loosening heals on its own.
+//
+// ⚠️ LAST-GOOD PRICES, NOT NULLS, ON A BLIP. A fund page whose every figure is
+// "—" reads as "the fund is down", which is worse than a price a few minutes
+// stale. One transient 403/timeout used to blank the whole page for the cache
+// window; now the previous successful fetch keeps serving, with `stale` set so
+// the UI could say so if it ever wants to. Module scope survives between
+// invocations on a warm serverless instance and costs nothing on a cold one —
+// a cold start with a dead API still shows dashes, which is then the truth.
+let lastGood: { prices: Record<string, { usd: number; usd_24h_change: number }>; at: number } | null = null;
 
 export async function GET() {
   const ids = HOLDINGS.map((h) => h.coingeckoId).filter((x): x is string => !!x);
   let prices: Record<string, { usd: number; usd_24h_change: number }> = {};
+  let stale = false;
   try {
+    const key = process.env.COINGECKO_DEMO_KEY?.trim();
     const res = await fetch(
       `https://api.coingecko.com/api/v3/simple/price?ids=${ids.join(",")}&vs_currencies=usd&include_24hr_change=true`,
-      { next: { revalidate: 60 } }
+      {
+        headers: key ? { "x-cg-demo-api-key": key } : undefined,
+        next: { revalidate: 60 },
+      }
     );
     if (res.ok) prices = await res.json();
-  } catch { /* fall through with empty prices */ }
+  } catch { /* fall through */ }
+  if (Object.keys(prices).length) {
+    lastGood = { prices, at: Date.now() };
+  } else if (lastGood && Date.now() - lastGood.at < 60 * 60 * 1000) {
+    prices = lastGood.prices;
+    stale = true;
+  }
 
   const assets: PortfolioAsset[] = HOLDINGS.map((h) => {
     const px = h.coingeckoId ? prices[h.coingeckoId]?.usd ?? null : 1;
@@ -87,7 +117,7 @@ export async function GET() {
     fund_index:          total_value != null && total_cost > 0 ? (total_value / total_cost) * 100 : null,
     btc_index:           btc?.price != null ? (btc.price / INCEPTION.btcPrice) * 100 : null,
     btc_price:           btc?.price ?? null,
-    updated_at:          new Date().toISOString(),
+    updated_at:          new Date().toISOString(), stale,
   };
 
   return NextResponse.json(data);

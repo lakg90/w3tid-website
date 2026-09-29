@@ -12,18 +12,24 @@ export default function BTCTicker() {
   const [data, setData] = useState<BTCData>({ price: null, change24h: null, loading: true });
   const [open, setOpen] = useState(true);
 
+  // ── OUR OWN ROUTE, NOT COINGECKO CROSS-ORIGIN — 2026-09-29 ───────────────
+  // This used to call api.coingecko.com straight from the browser. CoinGecko
+  // now 403s unkeyed traffic, which froze this ticker at "Loading…" — and the
+  // fix cannot be "add the key here", because a key in client-side code is a
+  // key published to everyone. /api/portfolio already fetches BTC server-side
+  // with the key, caches it 60s, and survives blips on last-good prices; the
+  // ticker reads the same answer everything else on the page reads, so the
+  // header and the table can never disagree about the price.
   const fetchPrice = async () => {
     try {
-      const res = await fetch(
-        'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true',
-        { next: { revalidate: 60 } }
-      );
+      const res = await fetch('/api/portfolio');
       const json = await res.json();
-      setData({
-        price: json.bitcoin.usd,
-        change24h: json.bitcoin.usd_24h_change,
-        loading: false,
-      });
+      const btc = (json.assets ?? []).find((a: { symbol: string }) => a.symbol === 'BTC');
+      if (btc?.price != null) {
+        setData({ price: btc.price, change24h: btc.change24h ?? 0, loading: false });
+      } else {
+        setData(d => ({ ...d, loading: false }));
+      }
     } catch {
       setData(d => ({ ...d, loading: false }));
     }

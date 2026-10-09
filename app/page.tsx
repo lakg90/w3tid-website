@@ -28,7 +28,7 @@ export default function HomePage() {
               </FadeUp>
               <FadeUp delay={0.14}>
                 <p className="text-ink-secondary font-sans text-base leading-relaxed mb-8 max-w-xl">
-                  A student-run organisation operating a real $13,000 investment fund, a structured blockchain education programme, and a blockchain venture think tank.
+                  A student-run organisation operating a real $12,500 investment fund, a structured blockchain education programme, and a blockchain venture think tank.
                 </p>
               </FadeUp>
               <FadeUp delay={0.2}>
@@ -57,7 +57,7 @@ export default function HomePage() {
           </ScrollReveal>
           <div className="grid md:grid-cols-3 gap-px bg-border">
             {[
-              { icon: <TrendingUp size={18} />, title: 'Trading & Investment', body: 'We actively manage a $13,000 fund across BTC, ETH, Gold and select altcoins. Allocations are driven by macro regime analysis, market cycle theory, and on-chain data.', link: { label: 'View the Fund', href: '/fund' } },
+              { icon: <TrendingUp size={18} />, title: 'Trading & Investment', body: 'We actively manage a $12,500 fund across BTC, ETH, Gold and select altcoins. Allocations are driven by macro regime analysis, market cycle theory, and on-chain data.', link: { label: 'View the Fund', href: '/fund' } },
               { icon: <BookOpen size={18} />, title: 'Blockchain Education', body: 'Eight structured sessions covering everything from the history of money and cryptographic primitives, through to DeFi, tokenomics, macro-economic analysis, and technical trading.', link: { label: 'View the Curriculum', href: '/education' } },
               { icon: <Lightbulb size={18} />, title: 'Web3 Think Tank', body: 'We identify real-world problems where blockchain provides a genuine solution — and build working prototypes. Our first project, a Vessel Health Passport on-chain, is already live in beta.', link: { label: 'Explore Projects', href: '/thinktank' } },
             ].map((d, i) => (
@@ -114,10 +114,10 @@ export default function HomePage() {
           <div className="grid md:grid-cols-5 gap-10 items-start">
             <div className="md:col-span-2 grid grid-cols-2 gap-px bg-border border border-border">
               {[
-                { label: 'Fund Size', value: '$13,000' },
+                { label: 'Fund Size', value: '$12,500' },
                 { label: 'Active Since', value: 'Nov 2025' },
                 { label: 'Stakeholders', value: '25' },
-                { label: 'Cash Reserve', value: '50.4%' },
+                { label: 'Cash Reserve', value: '36.7%' },
               ].map(s => (
                 <div key={s.label} className="bg-surface p-5">
                   <p className="label-caps mb-1.5">{s.label}</p>
@@ -128,7 +128,7 @@ export default function HomePage() {
             <div className="md:col-span-3">
               <IndexedChart height={240} />
               <p className="text-xs font-sans text-ink-muted mt-3 leading-relaxed italic">
-                Both indexed to 100 at inception (Nov 2025). Fund holds ~50% cash — significantly reducing drawdown vs raw BTC exposure.
+                Both indexed to 100 at inception (Nov 2025). Fund holds ~37% cash — significantly reducing drawdown vs raw BTC exposure.
               </p>
               <div className="mt-5">
                 <Link href="/fund" className="inline-flex items-center gap-2 text-xs font-sans text-gold font-medium uppercase tracking-widest hover:gap-3 transition-all">

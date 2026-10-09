@@ -49,7 +49,7 @@ export default function FundPage() {
             An actively managed crypto fund, run by students, built on rigorous analysis.
           </h1>
           <p className="text-ink-secondary font-sans text-base max-w-2xl leading-relaxed">
-            We manage $12,500 across digital assets and commodities, deploying capital according to a macro-driven, regime-based investment framework. Monthly fund reports published to all stakeholders.
+            We manage $12,800 across digital assets and commodities, deploying capital according to a macro-driven, regime-based investment framework. Monthly fund reports published to all stakeholders.
           </p>
         </div>
       </div>
@@ -260,7 +260,7 @@ export default function FundPage() {
             {[
               { label: 'Max Drawdown (Total)',    value: '−7.74%',    note: 'vs BTC −42.5%' },
               { label: 'Max Drawdown (Invested)', value: '−15.54%',   note: 'deployed capital' },
-              { label: 'Cash Buffer',             value: '36.7%',     note: 'USDT reserve' },
+              { label: 'Cash Buffer',             value: '34.0%',     note: 'USDT reserve' },
               { label: 'Alpha vs BTC Index',      value: '+34.3 pts', note: 'indexed to 100' },
             ].map((m, i) => (
               <ScrollReveal key={m.label} delay={i * 0.06}>

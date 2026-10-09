@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion';
 
 const stats = [
-  { value: '$12,500', label: 'Fund Under Management' },
+  { value: '$12,800', label: 'Fund Under Management' },
   { value: '25',      label: 'Active Stakeholders' },
   { value: '8',       label: 'Course Sessions' },
   { value: '3',       label: 'Active Divisions' },

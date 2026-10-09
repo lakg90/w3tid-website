@@ -37,19 +37,19 @@ export const swingTrade = {
 
 // ── Holdings ──────────────────────────────────────────────────────────────────
 export const holdings = [
-  { asset: 'BTC',        category: 'Blue Chip',  invested: 5290, avgBuy: '$73,421', nav: 5948, ret: 12.4,  retPos: true  },
-  { asset: 'ETH',        category: 'Blue Chip',  invested: 320,  avgBuy: '$2,351',  nav: 339,  ret: 6.1,   retPos: true  },
+  { asset: 'BTC',        category: 'Blue Chip',  invested: 5790, avgBuy: '$72,511', nav: 6588, ret: 13.8,  retPos: true  },
+  { asset: 'ETH',        category: 'Blue Chip',  invested: 320,  avgBuy: '$2,351',  nav: 339,  ret: 6.0,   retPos: true  },
   { asset: 'XMR',        category: 'Mid Cap',    invested: 89,   avgBuy: '$349',    nav: 138,  ret: 55.0,  retPos: true  },
-  { asset: 'PAXG (Gold)',category: 'Commodity',  invested: 2000, avgBuy: '$4,461',  nav: 1875, ret: -6.2,  retPos: false },
-  { asset: 'Cash (USDT)',category: 'Reserve',    invested: 4801, avgBuy: '—',       nav: 4801, ret: 0,     retPos: null  },
+  { asset: 'PAXG (Gold)',category: 'Commodity',  invested: 2000, avgBuy: '$4,461',  nav: 1876, ret: -6.2,  retPos: false },
+  { asset: 'Cash (USDT)',category: 'Reserve',    invested: 4601, avgBuy: '—',       nav: 4601, ret: 0,     retPos: null  },
 ];
 
 export const allocationData = [
-  { name: 'BTC',   value: 45.4, color: '#D4A017' },
-  { name: 'Cash',  value: 36.7, color: '#C8C0B0' },
-  { name: 'PAXG',  value: 14.3, color: '#A07810' },
-  { name: 'ETH',   value: 2.6,  color: '#8A847C' },
-  { name: 'XMR',   value: 1.1,  color: '#4A4540' },
+  { name: 'BTC',   value: 48.7, color: '#D4A017' },
+  { name: 'Cash',  value: 34.0, color: '#C8C0B0' },
+  { name: 'PAXG',  value: 13.9, color: '#A07810' },
+  { name: 'ETH',   value: 2.5,  color: '#8A847C' },
+  { name: 'XMR',   value: 1.0,  color: '#4A4540' },
 ];
 
 // ── Monthly returns bar chart data ────────────────────────────────────────────

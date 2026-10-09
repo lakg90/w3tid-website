@@ -70,10 +70,16 @@ def excel_has_it_open(path: str) -> bool:
                for lock in glob.glob(os.path.join(folder, "~$*")))
 
 
-def find(ws, text: str):
+def find(ws, text: str, exact: bool = True):
+    """Locate a label cell. exact=False matches a row whose label merely STARTS with
+    `text`, so a heading the sheet annotates in place ("CASH HOLDINGS" becoming
+    "CASH HOLDINGS inc. Trades") still resolves instead of halting the sync."""
     for row in ws.iter_rows():
         for c in row:
-            if isinstance(c.value, str) and c.value.strip().lower() == text.lower():
+            if not isinstance(c.value, str):
+                continue
+            label = c.value.strip().lower()
+            if label == text.lower() or (not exact and label.startswith(text.lower())):
                 return c
     raise SheetError(f"Tab '{ws.title}': no cell reading '{text}'. Has the sheet been restructured?")
 
@@ -103,7 +109,7 @@ def read_holdings(wb) -> list[dict]:
     c_avg = col_in_row(ws, hdr, "Purchase Price")
     c_units = col_in_row(ws, hdr, "# of Units")
     c_sym = c_cost - 1  # symbols sit in the unlabelled column left of "Investment"
-    cash_row = find(ws, "CASH HOLDINGS").row
+    cash_row = find(ws, "CASH HOLDINGS", exact=False).row
 
     holdings, seen = [], set()
     for r in range(hdr + 1, cash_row):

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { HOLDINGS, INCEPTION } from "@/lib/portfolio";
+import { HOLDINGS, INCEPTION, CONTRIBUTED_CAPITAL } from "@/lib/portfolio";
 
 export const revalidate = 60;
 
@@ -15,7 +15,8 @@ export type PortfolioAsset = {
 export type PortfolioData = {
   assets: PortfolioAsset[];
   total_value: number | null;
-  total_cost: number;
+  total_cost: number;            // capital contributed
+  realised_gains: number;        // book cost minus contributed capital
   deployed_value: number | null;
   deployed_cost: number;
   total_return_pct: number | null;
@@ -86,7 +87,11 @@ export async function GET() {
 
   const total_value = assets.every((a) => a.value != null)
     ? assets.reduce((s, a) => s + (a.value ?? 0), 0) : null;
-  const total_cost = assets.reduce((s, a) => s + a.costBasis, 0);
+  // Cost basis is capital contributed, not the sum of the lines: the cash line
+  // carries realised trade gains, which are a return, not an investment.
+  const book_cost = assets.reduce((s, a) => s + a.costBasis, 0);
+  const total_cost = CONTRIBUTED_CAPITAL;
+  const realised_gains = book_cost - total_cost;
 
   const deployed = assets.filter((a) => a.category !== "Reserve");
   const deployed_value = deployed.every((a) => a.value != null)
@@ -108,6 +113,7 @@ export async function GET() {
     assets,
     total_value,
     total_cost,
+    realised_gains,
     deployed_value,
     deployed_cost,
     total_return_pct:    total_value != null && total_cost > 0 ? (total_value / total_cost - 1) * 100 : null,

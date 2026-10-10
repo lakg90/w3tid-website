@@ -13,7 +13,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: 'W3TID — University of Edinburgh Web3 & Blockchain Society',
   description:
-    'University of Edinburgh Web3 Trading & Investment Division — operating a real $13,000 crypto fund, a structured blockchain education programme, and a venture think tank.',
+    'University of Edinburgh Web3 Trading & Investment Division — operating a real $12,600 crypto fund, a structured blockchain education programme, and a venture think tank.',
   openGraph: {
     title: 'W3TID — University of Edinburgh',
     description: 'Trading, researching, and building at the frontier of blockchain.',

@@ -36,3 +36,14 @@ export const HOLDINGS: Holding[] = sheet.holdings.map((h) => {
 
 // Inception benchmark (from sheet) for indexed comparisons.
 export const INCEPTION = { date: "Nov 2025", btcPrice: 109574 };
+
+// What stakeholders actually paid in — the fund's cost basis (owner-confirmed,
+// 10 Oct 2026). Deliberately NOT summed from the holdings above, because the
+// sheet's cash row is "CASH HOLDINGS inc. Trades": its $4,601.09 is $4,401.09 of
+// contributed capital plus $200 of realised trading gains. Summing the lines
+// gives $12,800 and so counts that $200 as money put in, which flatters nothing
+// but understates return — you cannot earn a return on your own winnings. Return
+// is measured against this number. If the sheet's cash row moves because capital
+// was ADDED or withdrawn (not because a trade settled), this has to move with it;
+// `npm run sync-sheet` prints the gap on every run so the drift stays visible.
+export const CONTRIBUTED_CAPITAL = 12600;

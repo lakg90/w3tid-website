@@ -203,6 +203,16 @@ def read_returns(wb) -> list[dict]:
              "invested": p["invested"], "total": p["total"]} for p in points]
 
 
+def contributed_capital() -> float | None:
+    """CONTRIBUTED_CAPITAL from lib/portfolio.ts — the fund's cost basis."""
+    try:
+        src = open(PORTFOLIO_TS, encoding="utf-8").read()
+    except FileNotFoundError:
+        return None
+    m = re.search(r"CONTRIBUTED_CAPITAL\s*=\s*([\d_.]+)", src)
+    return float(m.group(1).replace("_", "")) if m else None
+
+
 def asset_meta_symbols() -> set[str] | None:
     """Symbols that lib/portfolio.ts knows how to price and colour."""
     try:
@@ -291,6 +301,15 @@ def main() -> int:
             new["returns"] = read_returns(wb)
     except (SheetError, KeyError) as e:
         errors.append(str(e))
+
+    capital = contributed_capital()
+    if capital is not None and new["holdings"]:
+        book = sum(h["cost"] for h in new["holdings"])
+        if abs(book - capital) > 0.01:
+            notes.append(f"The sheet's lines total ${book:,.2f} against CONTRIBUTED_CAPITAL "
+                         f"${capital:,.2f} in lib/portfolio.ts — a ${book - capital:,.2f} gap. "
+                         f"That is right if it is realised trade gains sitting in cash; if capital "
+                         f"was added or withdrawn, update CONTRIBUTED_CAPITAL to match.")
 
     known = asset_meta_symbols()
     if known is not None:

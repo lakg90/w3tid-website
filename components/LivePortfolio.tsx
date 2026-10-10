@@ -64,6 +64,17 @@ export function LiveStatBand() {
   );
 }
 
+// ── Cash weight ──────────────────────────────────────────────────────────────
+// The same number the live band shows. It used to be typed by hand into the home
+// page and the fund page's risk card, which meant it was only ever right on the
+// day someone edited it — it read 50.4% and 41.9% against a real 36.6% before
+// anyone noticed. It is a quotient of two numbers the API already returns, so
+// nothing is gained by storing it.
+export function LiveCashWeight() {
+  const d = usePortfolio();
+  return <>{d?.cash_weight != null ? `${d.cash_weight.toFixed(1)}%` : '—'}</>;
+}
+
 // ── Live Fund / BTC / Alpha (indexed to 100) ────────────────────────────────
 export function LiveIndexedStats() {
   const d = usePortfolio();

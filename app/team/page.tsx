@@ -50,7 +50,7 @@ export default function TeamPage() {
           </ScrollReveal>
           <div className="grid md:grid-cols-3 gap-px bg-border">
             {[
-              { division: 'Trading & Investment', lead: 'Leon Godtfredsen', description: 'Manages the $13,000 fund — allocation decisions, trade execution, fund reports, and stakeholder communications.', members: ['Leon Godtfredsen', 'Sahand Sarbaz', 'Josh Davidson'] },
+              { division: 'Trading & Investment', lead: 'Leon Godtfredsen', description: 'Manages the $12,600 fund — allocation decisions, trade execution, fund reports, and stakeholder communications.', members: ['Leon Godtfredsen', 'Sahand Sarbaz', 'Josh Davidson'] },
               { division: 'Education', lead: 'Sahand Sarbaz', description: 'Designs and delivers the 8-session blockchain curriculum. Manages course note authorship and session logistics.', members: ['Sahand Sarbaz', 'Leon Godtfredsen'] },
               { division: 'Think Tank & Development', lead: 'Cameron Matheson', description: 'Runs the venture research process — identifying projects, stress-testing ideas, and building working prototypes.', members: ['Cameron Matheson', 'Wojtek Zurek'] },
             ].map((d, i) => (

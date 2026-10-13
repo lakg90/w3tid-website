@@ -5,7 +5,9 @@ What it syncs — the two things the sheet actually holds:
   holdings  units, average buy and cost of every open position, plus cash
             (tab "W3T Portfolio") -> lib/portfolio.ts -> /api/portfolio (live values)
   returns   cumulative Invested / Total return at each valuation date
-            (tab "Returns") -> lib/data.ts -> returns chart + returns log
+            (tab "Returns") -> lib/data.ts -> returns chart
+  trades    every buy, sale and conversion, dated
+            (tab "Transaction List") -> components/TransactionLog -> /fund activity
 
 NOT in the sheet, so still edited by hand in lib/data.ts:
   indexedData (Fund vs BTC), monthlyReturnsBar, swingTrade, fundReports.
@@ -14,7 +16,7 @@ Usage:
   npm run sync-sheet                                # dry run: show what would change
   npm run sync-sheet -- --write                     # write lib/fund-sheet.json
   npm run sync-sheet -- --write --allow-removals    # also drop dates the sheet no longer has
-  npm run sync-sheet -- --write --holdings-only     # positions only; leave the returns log alone
+  npm run sync-sheet -- --write --holdings-only     # positions + trades; leave the returns log alone
   npm run sync-sheet -- "path/to/Other Sheet.xlsx"  # use a specific file
 
 Excel must have SAVED the sheet: this reads the last saved values, not what is on screen.
@@ -152,6 +154,81 @@ def read_holdings(wb) -> list[dict]:
     return holdings
 
 
+def as_date(v, ref: str) -> dt.date | None:
+    """A real date, or an unambiguous US-format string typed as text.
+
+    The sheet carries one of these ('07/30/2026' in C32). Refusing it would drop a
+    $500 BTC buy from the log, so it is accepted when the day field settles the
+    order beyond doubt — and only then. A string where both fields could be a
+    month is a coin toss, and a coin toss is an error.
+    """
+    if isinstance(v, dt.datetime):
+        return v.date()
+    if isinstance(v, dt.date):
+        return v
+    if isinstance(v, str):
+        m = re.fullmatch(r"\s*(\d{1,2})/(\d{1,2})/(\d{4})\s*", v)
+        if m:
+            a, b, y = (int(g) for g in m.groups())
+            if b > 12 >= a:
+                notes.append(f"{ref}: {v!r} is text, not a date. Read as {dt.date(y, a, b):%d %b %Y} "
+                             f"because {b} cannot be a month — but retype it as a date.")
+                return dt.date(y, a, b)
+            errors.append(f"{ref}: {v!r} is text, and {a}/{b} could be either day/month order — "
+                          f"retype it as a date")
+            return None
+    errors.append(f"{ref}: {v!r} is not a date")
+    return None
+
+
+def read_transactions(wb) -> list[dict]:
+    """Every dated row of the Transaction List, oldest first."""
+    ws = wb["Transaction List"]
+    hdr = find(ws, "Date of Purchased").row
+    c_date = find(ws, "Date of Purchased").column
+    c_pair, c_qty, c_px, c_val = c_date + 1, c_date + 2, c_date + 3, c_date + 4
+
+    out: list[dict] = []
+    for r in range(hdr + 1, ws.max_row + 1):
+        raw_date, pair = ws.cell(r, c_date).value, ws.cell(r, c_pair).value
+        if raw_date in (None, "") and not isinstance(pair, str):
+            continue
+        if isinstance(pair, str) and pair.strip().lower().startswith("total exp"):
+            break
+        if raw_date in (None, ""):
+            continue
+        day = as_date(raw_date, f"Transaction List!{get_column_letter(c_date)}{r}")
+        if day is None or not isinstance(pair, str) or not pair.strip():
+            continue
+
+        pair = pair.strip()
+        sell = "(SALE)" in pair.upper()
+        legs = pair.upper().replace("(SALE)", "").strip().split("/")
+        asset = legs[0].strip()
+        counter = legs[1].strip() if len(legs) > 1 else None
+
+        qty, px, val = (ws.cell(r, c).value for c in (c_qty, c_px, c_val))
+        note = qty.strip() if isinstance(qty, str) and qty.strip() else None
+
+        out.append({
+            "iso": day.isoformat(),
+            "date": f"{day.day} {day:%b %Y}",
+            # A leg priced in a coin rather than USDT is a rotation, not a purchase.
+            "kind": "sell" if sell else "buy",
+            "asset": asset,
+            "counter": counter,
+            "units": round(qty, 8) if is_num(qty) else None,
+            "price": round(px, 2) if is_num(px) else None,
+            "value": round(val, 2) if is_num(val) else None,
+            "note": note,
+        })
+
+    if not out:
+        raise SheetError("Tab 'Transaction List': no dated rows found.")
+    out.sort(key=lambda t: t["iso"])
+    return out
+
+
 def label(day: dt.date, latest_year: int) -> str:
     text = f"{day.day} {day:%b}"
     return f"{text} '{day:%y}" if day.year != latest_year else text
@@ -231,7 +308,7 @@ def fmt_pct(v: float) -> str:
 
 def diff(old: dict | None, new: dict, allow_removals: bool) -> list[str]:
     lines: list[str] = []
-    old = old or {"holdings": [], "returns": []}
+    old = old or {"holdings": [], "returns": [], "transactions": []}
 
     oh = {h["symbol"]: h for h in old["holdings"]}
     nh = {h["symbol"]: h for h in new["holdings"]}
@@ -243,6 +320,14 @@ def diff(old: dict | None, new: dict, allow_removals: bool) -> list[str]:
         a, b = oh[sym], nh[sym]
         if (a["units"], a["avgBuy"]) != (b["units"], b["avgBuy"]):
             lines.append(f"  ~ {sym}: {a['units']} @ ${a['avgBuy']:,.2f}  ->  {b['units']} @ ${b['avgBuy']:,.2f}")
+
+    ot = {(t["iso"], t["asset"], t["value"]) for t in old.get("transactions", [])}
+    for t in new.get("transactions", []):
+        if (t["iso"], t["asset"], t["value"]) not in ot:
+            amount = f"${t['value']:,.2f}" if t["value"] is not None else "—"
+            units = f"{t['units']}" if t["units"] is not None else (t["note"] or "")
+            lines.append(f"  + trade {t['date']}: {t['kind']} {units} {t['asset']} @ "
+                         f"{'$%s' % format(t['price'], ',.2f') if t['price'] is not None else '—'}  {amount}")
 
     orr = {p["iso"]: p for p in old["returns"]}
     nr = {p["iso"]: p for p in new["returns"]}
@@ -289,9 +374,10 @@ def main() -> int:
     except FileNotFoundError:
         old = None
 
-    new = {"holdings": [], "returns": []}
+    new = {"holdings": [], "returns": [], "transactions": []}
     try:
         new["holdings"] = read_holdings(wb)
+        new["transactions"] = read_transactions(wb)
         if args.holdings_only:
             if old is None:
                 raise SheetError("--holdings-only needs an existing lib/fund-sheet.json to keep the returns from.")
@@ -318,7 +404,7 @@ def main() -> int:
                 errors.append(f"{h['symbol']} is a new position — add it to ASSET_META in lib/portfolio.ts "
                               f"(name, category, CoinGecko id, colour) first")
 
-    changes = diff(old, new, args.allow_removals) if new["returns"] else []
+    changes = diff(old, new, args.allow_removals) if new["holdings"] else []
 
     for n in notes:
         print(f"note: {n}")

@@ -3,13 +3,11 @@ import Image from 'next/image';
 import { ScrollReveal } from '@/components/AnimatedSection';
 import PortfolioChart from '@/components/PortfolioChart';
 import IndexedChart from '@/components/IndexedChart';
-import ReturnsTable from '@/components/ReturnsTable';
+import TransactionLog from '@/components/TransactionLog';
 import EmailCapture from '@/components/EmailCapture';
 import BTCTicker from '@/components/BTCTicker';
 import { LiveStatBand, LiveHoldings, LiveAllocation, LiveReturnBars, LiveCostVsValue, LiveIndexedStats, LiveCashWeight } from '@/components/LivePortfolio';
-import { swingTrade, latestReturnIso } from '@/lib/data';
-
-const latestReturnLabel = new Date(`${latestReturnIso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+import { swingTrade } from '@/lib/data';
 
 const philosophy = [
   { number: '01', title: 'Macro-Regime Driven Allocation', body: 'We begin every allocation decision by determining the prevailing macro regime. In bear markets, we concentrate in BTC and Gold — the highest-quality, most liquid assets — and hold significant cash. We do not chase altcoin performance when macro conditions are unfavourable. When quantitative easing restarts and interest rates fall below the neutral rate, we rotate toward higher-beta altcoin exposure. The regime determines the portfolio, not the other way round.' },
@@ -92,15 +90,20 @@ export default function FundPage() {
         </div>
       </section>
 
-      {/* Day-by-day returns table */}
+      {/* Day-by-day activity log */}
       <section className="border-b border-border bg-surface">
         <div className="wrap section-py">
           <ScrollReveal>
-            <p className="label-caps mb-1">Returns Log</p>
-            <p className="font-sans font-semibold text-lg text-ink mb-6 tracking-tight">Fund returns, day by day</p>
-            <ReturnsTable />
+            <p className="label-gold mb-1">Activity Log</p>
+            <p className="font-sans font-semibold text-lg text-ink mb-2 tracking-tight">Every change to the fund, day by day</p>
+            <p className="text-ink-secondary font-sans text-sm max-w-2xl leading-relaxed mb-7">
+              Each buy, sale and rotation since inception, at the price it was filled. Narrow the window to see
+              what a given period of the thesis actually cost.
+            </p>
+            <TransactionLog />
             <p className="text-xs font-sans text-ink-muted mt-3 italic">
-              Cumulative return since inception at each valuation date, as recorded in the fund&apos;s portfolio sheet. Latest entry: {latestReturnLabel}.
+              As recorded in the fund&apos;s transaction list. &ldquo;Rotate&rdquo; is a position settled into another
+              coin rather than cash — no fresh capital deployed.
             </p>
           </ScrollReveal>
         </div>

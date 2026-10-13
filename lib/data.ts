@@ -3,7 +3,6 @@ import fundSheet from './fund-sheet.json';
 // ── Portfolio chart data ──────────────────────────────────────────────────────
 // Synced from the spreadsheet's Returns tab — `npm run sync-sheet -- --write`.
 export const portfolioData = fundSheet.returns.map(({ date, invested, total }) => ({ date, invested, total }));
-export const latestReturnIso = fundSheet.returns[fundSheet.returns.length - 1].iso;
 
 // ── Indexed-to-100: Fund vs BTC ───────────────────────────────────────────────
 // BTC prices at month-end from Nov 2025 inception ($109,574) → Jun 2026 (~$63,000)

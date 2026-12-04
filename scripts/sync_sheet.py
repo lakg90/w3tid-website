@@ -21,6 +21,8 @@ Usage:
 
 Excel must have SAVED the sheet: this reads the last saved values, not what is on screen.
 """
+from __future__ import annotations
+
 import argparse
 import datetime as dt
 import glob

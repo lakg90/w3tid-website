@@ -57,8 +57,7 @@ export default function FundPage() {
         <div className="wrap py-8">
           <LiveStatBand />
           <p className="pt-4 px-1 text-xs font-sans text-ink-muted italic">
-            Live valuation: positions are fixed; prices update from CoinGecko every 60 seconds. The ~40% cash position acts as a
-            structural buffer, materially dampening total drawdown versus the deployed portion.
+            Live valuation: positions are fixed; prices update from CoinGecko every 60 seconds.
           </p>
         </div>
       </section>

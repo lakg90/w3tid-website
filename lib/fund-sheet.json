@@ -1,18 +1,18 @@
 {
   "source": "W3T Portfolio 130426 #2.xlsx",
-  "syncedAt": "2026-10-13T15:32:57",
+  "syncedAt": "2026-12-04T12:46:56",
   "holdings": [
     {
       "symbol": "BTC",
-      "units": 0.0917805,
-      "avgBuy": 73980.86,
-      "cost": 6790
+      "units": 0.1391005,
+      "avgBuy": 70380.77,
+      "cost": 9790
     },
     {
       "symbol": "ETH",
-      "units": 0.2338,
-      "avgBuy": 2424.76,
-      "cost": 566.91
+      "units": 0.3282,
+      "avgBuy": 2336.72,
+      "cost": 766.91
     },
     {
       "symbol": "XMR",
@@ -28,9 +28,9 @@
     },
     {
       "symbol": "CASH",
-      "units": 3354.09,
+      "units": 300.22,
       "avgBuy": 1,
-      "cost": 3354.09
+      "cost": 300.22
     }
   ],
   "returns": [
@@ -525,6 +525,61 @@
       "units": 0.01193,
       "price": 83773,
       "value": 1000,
+      "note": null
+    },
+    {
+      "iso": "2026-11-08",
+      "date": "8 Nov 2026",
+      "kind": "buy",
+      "asset": "BTC",
+      "counter": "USDT",
+      "units": 0.00672,
+      "price": 74390,
+      "value": 500,
+      "note": null
+    },
+    {
+      "iso": "2026-11-08",
+      "date": "8 Nov 2026",
+      "kind": "buy",
+      "asset": "ETH",
+      "counter": "USDT",
+      "units": 0.0944,
+      "price": 2120,
+      "value": 200,
+      "note": null
+    },
+    {
+      "iso": "2026-11-13",
+      "date": "13 Nov 2026",
+      "kind": "buy",
+      "asset": "BTC",
+      "counter": "USDT",
+      "units": 0.01447,
+      "price": 69140,
+      "value": 1000,
+      "note": null
+    },
+    {
+      "iso": "2026-11-20",
+      "date": "20 Nov 2026",
+      "kind": "buy",
+      "asset": "BTC",
+      "counter": "USDT",
+      "units": 0.01679,
+      "price": 59560,
+      "value": 1000,
+      "note": null
+    },
+    {
+      "iso": "2026-12-03",
+      "date": "3 Dec 2026",
+      "kind": "buy",
+      "asset": "BTC",
+      "counter": "USDT",
+      "units": 0.00934,
+      "price": 53590,
+      "value": 500,
       "note": null
     }
   ]
